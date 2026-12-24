@@ -11,8 +11,9 @@ Laboratorio personal del ciclo de vida de identidades (Joiner, Mover, Leaver) en
 | Primera práctica (22/12/2026) | Alta de María y Carlos, grupo de Créditos y baja de María, hechas a mano en el portal | Ejecutada; visible en la [auditoría](evidencias/README.md#auditoría) |
 | Ciclo completo (24/12/2026) | Alta de Ana, Luis y Rosa, cambio de área de Ana y baja de Luis, en el portal | Ejecutado, con [capturas](evidencias/README.md) |
 | Automatización | Script de PowerShell que hace el mismo ciclo desde un CSV tipo RR. HH. | Probado con un Entra ID simulado; falta ejecutarlo en un tenant real |
+| [MFA y acceso condicional](mfa-acceso-condicional.md) | MFA básico y diseño de cuatro políticas | MFA activo, con capturas; políticas sin aplicar por falta de licencia |
 
-El script y el ciclo del 24/12 se hicieron con asistencia de IA (Claude).
+El script, el ciclo del 24/12 y el diseño de políticas se hicieron con asistencia de IA (Claude).
 
 ## Qué demuestra
 
@@ -26,57 +27,28 @@ El script anota cada acción en `registro-auditoria.csv` con fecha, usuario y re
 
 ## Cómo ejecutar el script
 
-Usa un tenant donde Ana, Luis y Rosa no existan todavía: si ya existen, el script rechaza el alta.
+Necesitas Windows, macOS o Linux con PowerShell 7 y la cuenta administradora de un tenant de pruebas. El script usa otros usuarios inventados (Pedro, Julia y Marco) para no chocar con los del portal.
 
-### 1. Preparar
+1. Descarga el repositorio y abre PowerShell 7 en su carpeta.
+2. Ejecuta:
 
-Abre PowerShell 7 en la carpeta del laboratorio e instala los módulos (solo la primera vez):
+   ```powershell
+   ./ejecutar.ps1
+   ```
 
-```powershell
-Install-Module Microsoft.Graph.Users, Microsoft.Graph.Users.Actions, Microsoft.Graph.Groups, Microsoft.Graph.Identity.DirectoryManagement -Scope CurrentUser
-```
+3. Pega el tenant ID cuando lo pida. Está en la página de información general de Entra ID.
+4. Inicia sesión y revisa los permisos antes de aceptarlos: el script pide administrar usuarios, grupos y sesiones.
 
-### 2. Conectarte
+El script se detiene en cada etapa para que revises el portal y tomes la captura:
 
-Copia el id. de inquilino (tenant ID) desde la página de información general de Entra ID y pégalo cuando el comando lo pida:
+| Etapa | Qué comprobar |
+| --- | --- |
+| Simulación | No cambia nada; solo muestra lo que haría |
+| Altas | Existen Pedro, Julia y Marco, cada uno en su grupo |
+| Cambio | Pedro está en `GRP-Finanzas` y ya no en `Grpcreditos` |
+| Baja | La cuenta de Julia está deshabilitada y sin grupos |
 
-```powershell
-$tenant = Read-Host 'Tenant ID'
-Connect-MgGraph -TenantId $tenant -Scopes 'User.ReadWrite.All','User.RevokeSessions.All','Group.ReadWrite.All','Domain.Read.All'
-```
-
-Acepta los permisos con la cuenta administradora de tu tenant de pruebas.
-
-### 3. Altas
-
-```powershell
-./laboratorio-jml.ps1 -Csv ./1-altas.csv            # simula, no cambia nada
-./laboratorio-jml.ps1 -Csv ./1-altas.csv -Aplicar   # ejecuta
-```
-
-Comprueba en el portal que existen los tres usuarios y que cada uno está en su grupo. Espera un par de minutos antes de seguir, porque Entra ID tarda en propagar los cambios.
-
-### 4. Cambio de puesto
-
-```powershell
-./laboratorio-jml.ps1 -Csv ./2-cambios.csv -Aplicar
-```
-
-Comprueba que Ana está en `GRP-Finanzas` y ya no en `Grpcreditos`.
-
-### 5. Baja
-
-```powershell
-./laboratorio-jml.ps1 -Csv ./3-bajas.csv -Aplicar
-```
-
-Comprueba que la cuenta de Luis está deshabilitada y sin grupos. Intenta iniciar sesión con ella: debe rechazarte.
-
-### 6. Cerrar
-
-```powershell
-Disconnect-MgGraph
-```
+Si Windows bloquea el script por venir de internet, ejecuta `Unblock-File ./*.ps1` y vuelve a intentarlo. Las claves temporales aparecen en pantalla: tápalas en las capturas.
 
 ## Preguntas de entrevista que responde
 
