@@ -17,7 +17,7 @@ $ErrorActionPreference = 'Stop'
 
 # Que grupo le toca a cada area (RBAC: el permiso sale del area, no de la persona)
 $GrupoPorArea = @{
-    'Creditos' = 'GRP-Creditos'
+    'Creditos' = 'Grpcreditos'
     'Finanzas' = 'GRP-Finanzas'
     'Sistemas' = 'GRP-Sistemas'
 }
